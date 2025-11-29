@@ -1,0 +1,198 @@
+# ===========================================
+# CRYPTO TRADING BOT - MAIN CONFIGURATION
+# ===========================================
+# This file contains all bot settings
+# Environment variables override these values
+
+# Trading Mode
+# Options: paper (simulated), live (real money - USE WITH CAUTION)
+trading_mode: paper
+
+# Default Exchange
+# Options: binance, bybit
+default_exchange: binance
+
+# ===========================================
+# EXCHANGE SETTINGS
+# ===========================================
+exchanges:
+  binance:
+    enabled: true
+    market_type: spot  # spot, margin
+    testnet: true      # Use testnet for paper trading
+    rate_limit: 1200   # Requests per minute
+    timeout: 30000     # Request timeout in ms
+
+  bybit:
+    enabled: true
+    market_type: spot  # spot, linear (USDT perpetual)
+    testnet: true
+    rate_limit: 600
+    timeout: 30000
+
+# ===========================================
+# TRADING PAIRS
+# ===========================================
+# List of symbols to trade
+symbols:
+  - BTCUSDT
+  - ETHUSDT
+  # - BNBUSDT
+  # - SOLUSDT
+  # - XRPUSDT
+
+# Primary trading pair
+default_symbol: BTCUSDT
+
+# ===========================================
+# TIMEFRAMES
+# ===========================================
+# Available: 1m, 5m, 15m, 30m, 1h, 4h, 1d
+default_timeframe: 1h
+
+# Multiple timeframe analysis (optional)
+timeframes:
+  primary: 1h      # Main signal timeframe
+  trend: 4h        # Higher timeframe for trend confirmation
+  entry: 15m       # Lower timeframe for entry timing
+
+# ===========================================
+# STRATEGY SETTINGS
+# ===========================================
+# Default strategy to use
+default_strategy: ema_crossover
+
+# Strategy configurations are in strategies.yaml
+
+# ===========================================
+# RISK MANAGEMENT
+# ===========================================
+risk:
+  # Position Sizing
+  max_position_pct: 5.0          # Max % of portfolio per position
+  position_sizing_method: fixed   # fixed, kelly, volatility
+
+  # Loss Limits
+  max_daily_loss_pct: 3.0        # Stop trading if exceeded
+  max_drawdown_pct: 10.0         # Maximum acceptable drawdown
+  max_consecutive_losses: 5       # Pause after N consecutive losses
+
+  # Per-Trade Risk
+  default_stop_loss_pct: 2.0     # Stop loss percentage
+  default_take_profit_pct: 4.0   # Take profit percentage
+  trailing_stop_enabled: false    # Enable trailing stops
+  trailing_stop_pct: 1.5         # Trailing stop distance
+
+  # Position Limits
+  max_open_positions: 3          # Maximum concurrent positions
+  max_position_per_symbol: 1     # Max positions per symbol
+
+  # Leverage (for margin trading)
+  max_leverage: 1                # 1 = spot (no leverage)
+  default_leverage: 1
+
+# ===========================================
+# ORDER EXECUTION
+# ===========================================
+execution:
+  order_type: limit              # market, limit
+  limit_offset_pct: 0.05         # % offset from market for limit orders
+  max_slippage_pct: 0.5          # Maximum acceptable slippage
+  retry_attempts: 3              # Retry failed orders
+  retry_delay_seconds: 5         # Delay between retries
+
+  # Order Timeout
+  order_timeout_seconds: 60      # Cancel unfilled orders after
+
+  # Paper Trading
+  paper_trading:
+    initial_balance: 10000       # Starting balance in USDT
+    fee_pct: 0.1                 # Simulated trading fee
+
+# ===========================================
+# DATA SETTINGS
+# ===========================================
+data:
+  # Historical data for indicators
+  lookback_periods: 200          # Candles to fetch for indicator calculation
+
+  # Real-time updates
+  use_websocket: true            # Use WebSocket for live data
+  polling_interval_seconds: 60   # Fallback polling interval
+
+  # Data storage
+  save_candles: true             # Save fetched candles to disk
+  candle_storage_path: data/candles
+
+# ===========================================
+# LOGGING & MONITORING
+# ===========================================
+logging:
+  level: INFO                    # DEBUG, INFO, WARNING, ERROR
+  file: logs/trading.log
+  rotation: 10 MB                # Rotate logs at this size
+  retention: 30 days             # Keep logs for this long
+  format: "{time} | {level} | {message}"
+
+# Performance metrics logging
+metrics:
+  enabled: true
+  log_interval_minutes: 60       # Log metrics every N minutes
+
+# ===========================================
+# NOTIFICATIONS (Optional)
+# ===========================================
+notifications:
+  enabled: false
+
+  # Telegram
+  telegram:
+    enabled: false
+    # bot_token: ""              # Set in .env
+    # chat_id: ""                # Set in .env
+
+  # Discord
+  discord:
+    enabled: false
+    # webhook_url: ""            # Set in .env
+
+  # Events to notify
+  events:
+    - trade_opened
+    - trade_closed
+    - stop_loss_hit
+    - daily_summary
+    - error
+
+# ===========================================
+# BACKTESTING
+# ===========================================
+backtesting:
+  # Default date range
+  start_date: "2023-01-01"
+  end_date: "2024-01-01"
+
+  # Initial capital
+  initial_capital: 10000
+
+  # Fees
+  commission_pct: 0.1            # Trading fee percentage
+  slippage_pct: 0.05             # Simulated slippage
+
+  # Optimization
+  walk_forward_enabled: false
+  walk_forward_windows: 12
+
+# ===========================================
+# SYSTEM
+# ===========================================
+system:
+  # Timezone
+  timezone: UTC
+
+  # Health checks
+  health_check_interval_minutes: 5
+
+  # Emergency shutdown
+  emergency_stop_enabled: true
+  emergency_stop_drawdown_pct: 15.0

@@ -1,0 +1,218 @@
+# ===========================================
+# TRADING STRATEGIES CONFIGURATION
+# ===========================================
+# Each strategy has its own parameter set
+# Modify these values based on backtesting results
+
+# ===========================================
+# STRATEGY 1: EMA CROSSOVER (Trend Following)
+# ===========================================
+# Logic: Buy when fast EMA crosses above slow EMA
+#        Sell when fast EMA crosses below slow EMA
+# Best for: Trending markets
+# Risk: Medium - can whipsaw in ranging markets
+
+ema_crossover:
+  enabled: true
+  description: "Exponential Moving Average Crossover - Trend Following"
+
+  # EMA Parameters
+  fast_period: 12              # Fast EMA period (8-20 typical)
+  slow_period: 26              # Slow EMA period (20-50 typical)
+  signal_period: 9             # Signal line period (for MACD-like confirmation)
+
+  # Entry Conditions
+  entry:
+    require_trend_confirmation: true   # Require higher TF trend alignment
+    min_ema_spread_pct: 0.1            # Minimum spread between EMAs to enter
+    volume_confirmation: false          # Require above-average volume
+    volume_multiplier: 1.5              # Volume must be N times average
+
+  # Exit Conditions
+  exit:
+    exit_on_reverse_cross: true        # Exit when EMAs cross back
+    use_trailing_stop: false           # Enable trailing stop
+    trailing_stop_pct: 2.0             # Trailing stop percentage
+
+  # Filters
+  filters:
+    min_atr_pct: 0.5                   # Minimum ATR as % of price
+    max_atr_pct: 5.0                   # Maximum ATR (avoid extreme volatility)
+    rsi_filter_enabled: false          # Filter by RSI
+    rsi_oversold: 30                   # Don't buy if RSI above this
+    rsi_overbought: 70                 # Don't sell if RSI below this
+
+  # Risk per trade
+  risk:
+    stop_loss_pct: 2.0                 # Stop loss percentage
+    take_profit_pct: 4.0               # Take profit percentage
+    risk_reward_ratio: 2.0             # Minimum R:R to take trade
+
+# ===========================================
+# STRATEGY 2: RSI MEAN REVERSION
+# ===========================================
+# Logic: Buy when RSI indicates oversold
+#        Sell when RSI indicates overbought
+# Best for: Range-bound/sideways markets
+# Risk: High in strong trends (can catch falling knives)
+
+rsi_reversion:
+  enabled: true
+  description: "RSI Mean Reversion - Buy oversold, sell overbought"
+
+  # RSI Parameters
+  rsi_period: 14               # RSI calculation period
+  oversold_level: 30           # Buy when RSI below this
+  overbought_level: 70         # Sell when RSI above this
+
+  # Entry Conditions
+  entry:
+    require_divergence: false          # Require price/RSI divergence
+    confirmation_candles: 1            # Wait N candles after signal
+    entry_rsi_threshold: 35            # Enter when RSI rebounds to this
+
+  # Exit Conditions
+  exit:
+    exit_at_neutral: true              # Exit when RSI reaches neutral (50)
+    neutral_level: 50                  # RSI neutral zone
+    exit_on_opposite_signal: true      # Exit on overbought if long
+
+  # Filters
+  filters:
+    trend_filter_enabled: true         # Only trade with trend
+    trend_ema_period: 200              # EMA for trend determination
+    avoid_strong_trends: true          # Skip if price far from EMA
+    max_trend_deviation_pct: 5.0       # Max % from trend EMA
+
+  # Risk per trade
+  risk:
+    stop_loss_pct: 3.0                 # Wider stop for mean reversion
+    take_profit_pct: 3.0               # Smaller TP (mean reversion targets)
+    risk_reward_ratio: 1.0
+
+# ===========================================
+# STRATEGY 3: BOLLINGER BAND BREAKOUT
+# ===========================================
+# Logic: Trade breakouts from Bollinger Bands
+#        Buy on upper band breakout (momentum)
+#        Or buy on lower band touch (reversal)
+# Best for: High volatility environments
+# Risk: Medium-High
+
+bollinger_breakout:
+  enabled: true
+  description: "Bollinger Band Breakout - Volatility-based trading"
+
+  # Bollinger Band Parameters
+  bb_period: 20                # Moving average period
+  bb_std_dev: 2.0              # Standard deviation multiplier
+
+  # Strategy Mode
+  mode: breakout               # breakout or reversal
+  # breakout: Trade in direction of band break
+  # reversal: Fade moves at band extremes
+
+  # Entry Conditions (Breakout Mode)
+  breakout_entry:
+    require_close_outside: true        # Candle must close outside band
+    min_breakout_pct: 0.5              # Minimum % beyond band
+    volume_confirmation: true           # Require increased volume
+    volume_multiplier: 1.5
+
+  # Entry Conditions (Reversal Mode)
+  reversal_entry:
+    require_wick_rejection: true       # Need rejection wick
+    min_wick_pct: 0.3                  # Minimum wick as % of candle
+    rsi_confirmation: true              # Confirm with RSI
+    rsi_oversold: 25
+    rsi_overbought: 75
+
+  # Exit Conditions
+  exit:
+    exit_at_middle_band: true          # Exit when price returns to MA
+    exit_at_opposite_band: false       # Hold until opposite band
+    use_trailing_stop: true
+    trailing_stop_pct: 1.5
+
+  # Band Squeeze Detection
+  squeeze:
+    enabled: true                       # Detect low volatility squeezes
+    squeeze_threshold: 0.8              # Band width percentile
+    trade_squeeze_breakout: true        # Trade when squeeze releases
+
+  # Risk per trade
+  risk:
+    stop_loss_pct: 2.5
+    take_profit_pct: 5.0
+    risk_reward_ratio: 2.0
+
+# ===========================================
+# STRATEGY 4: MULTI-INDICATOR CONFLUENCE
+# ===========================================
+# Logic: Combine multiple indicators for higher probability
+# Best for: Patient traders seeking quality setups
+# Risk: Lower frequency but potentially higher win rate
+
+multi_confluence:
+  enabled: false  # Advanced strategy - enable after testing basics
+  description: "Multi-indicator confluence for high-probability setups"
+
+  # Required Indicators Agreement
+  required_signals: 3          # Minimum indicators that must agree
+
+  # Indicators to use
+  indicators:
+    ema_cross:
+      enabled: true
+      fast: 12
+      slow: 26
+
+    rsi:
+      enabled: true
+      period: 14
+      oversold: 35
+      overbought: 65
+
+    macd:
+      enabled: true
+      fast: 12
+      slow: 26
+      signal: 9
+
+    bollinger:
+      enabled: true
+      period: 20
+      std_dev: 2.0
+
+    volume:
+      enabled: true
+      ma_period: 20
+      multiplier: 1.3
+
+  # Risk per trade
+  risk:
+    stop_loss_pct: 1.5                 # Tighter stop with confluence
+    take_profit_pct: 4.5
+    risk_reward_ratio: 3.0
+
+# ===========================================
+# GLOBAL STRATEGY SETTINGS
+# ===========================================
+global:
+  # Minimum time between trades (avoid overtrading)
+  min_trade_interval_minutes: 60
+
+  # Maximum trades per day
+  max_trades_per_day: 10
+
+  # Trading hours (optional - 24h by default)
+  trading_hours:
+    enabled: false
+    start_hour: 8              # UTC
+    end_hour: 22               # UTC
+
+  # Avoid trading during high-impact events
+  news_filter:
+    enabled: false
+    pause_before_minutes: 30
+    pause_after_minutes: 30
