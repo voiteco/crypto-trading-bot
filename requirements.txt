@@ -1,0 +1,43 @@
+# Crypto Trading Bot Dependencies
+# Install with: pip install -r requirements.txt
+
+# Exchange APIs
+ccxt>=4.0.0                # Unified exchange interface (Binance, Bybit, etc.)
+python-binance>=1.0.19     # Binance-specific features
+pybit>=5.6.0               # Bybit-specific features
+
+# Data Analysis
+pandas>=2.0.0              # Data manipulation
+numpy>=1.24.0              # Numerical computing
+ta>=0.10.2                 # Technical analysis indicators
+ta-lib>=0.4.28             # Advanced technical analysis (optional, requires system lib)
+
+# Backtesting
+backtrader>=1.9.78         # Backtesting framework
+vectorbt>=0.26.0           # Vectorized backtesting (faster)
+
+# Configuration
+pyyaml>=6.0                # YAML config files
+python-dotenv>=1.0.0       # Environment variables
+
+# Async & Networking
+aiohttp>=3.8.0             # Async HTTP
+websockets>=11.0           # WebSocket connections
+
+# Logging & Monitoring
+loguru>=0.7.0              # Advanced logging
+rich>=13.0.0               # Rich console output
+
+# Utilities
+schedule>=1.2.0            # Task scheduling
+requests>=2.31.0           # HTTP requests
+tenacity>=8.2.0            # Retry logic
+
+# Testing
+pytest>=7.4.0              # Testing framework
+pytest-asyncio>=0.21.0     # Async test support
+pytest-cov>=4.1.0          # Coverage reporting
+
+# Optional: Notifications
+# python-telegram-bot>=20.0  # Telegram alerts
+# discord.py>=2.0.0          # Discord alerts
